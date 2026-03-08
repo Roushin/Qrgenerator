@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro QR Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #eceff1; }
+        .container { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); text-align: center; width: 350px; }
+        input[type="text"] { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        
+        .controls { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.9rem; }
+        .control-group { display: flex; flex-direction: column; align-items: center; }
+        input[type="color"] { border: none; width: 40px; height: 40px; cursor: pointer; background: none; }
+
+        button { width: 100%; padding: 12px; border-radius: 8px; cursor: pointer; border: none; font-weight: bold; margin-bottom: 10px; transition: 0.2s; }
+        .gen-btn { background: #6200ee; color: white; }
+        .gen-btn:hover { background: #3700b3; }
+        .dl-btn { background: #03dac6; color: black; display: none; }
+        
+        #qrcode { margin: 20px 0; display: flex; justify-content: center; min-height: 200px; }
+        canvas, img { border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>QR Designer</h2>
+    <input type="text" id="text-input" placeholder="Enter URL or text..." />
+    
+    <div class="controls">
+        <div class="control-group">
+            <label>Foreground</label>
+            <input type="color" id="fg-color" value="#000000">
+        </div>
+        <div class="control-group">
+            <label>Background</label>
+            <input type="color" id="bg-color" value="#ffffff">
+        </div>
+    </div>
+
+    <button class="gen-btn" onclick="generateQR()">Generate QR</button>
+    <div id="qrcode"></div>
+    <button id="download-btn" class="dl-btn" onclick="downloadQR()">Download PNG</button>
+</div>
+
+<script>
+    const qrDiv = document.getElementById("qrcode");
+    const dlBtn = document.getElementById("download-btn");
+    let qrcode = null;
+
+    function generateQR() {
+        const text = document.getElementById("text-input").value;
+        const dark = document.getElementById("fg-color").value;
+        const light = document.getElementById("bg-color").value;
+
+        if (!text) return alert("Please enter text!");
+
+        // Clear previous QR
+        qrDiv.innerHTML = "";
+        
+        // Re-initialize with new colors
+        qrcode = new QRCode(qrDiv, {
+            text: text,
+            width: 250,
+            height: 250,
+            colorDark : dark,
+            colorLight : light,
+            correctLevel : QRCode.CorrectLevel.H
+        });
+
+        dlBtn.style.display = "block";
+    }
+
+    function downloadQR() {
+        const canvas = qrDiv.querySelector('canvas');
+        if (canvas) {
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL("image/png");
+            link.download = 'custom-qr.png';
+            link.click();
+        }
+    }
+</script>
+
+</body>
+</html>
